@@ -8,19 +8,19 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Instalar herramientas
         run: |
           sudo apt-get update
-          sudo apt-get install -y bash clang-18 lld-18 wget unzip make
+          sudo apt-get install -y bash clang-18 lld-18 wget unzip make python3 python3-pyelftools
           sudo ln -sf /usr/bin/clang-18 /usr/bin/clang
           sudo ln -sf /usr/bin/clang++-18 /usr/bin/clang++
           sudo ln -sf /usr/bin/ld.lld-18 /usr/bin/ld.lld
 
       - name: Descargar SDK de PS5
         run: |
-          wget -q https://github.com/ps5-payload-dev/sdk/releases/latest/download/ps5-payload-sdk.zip
+          wget -q https://github.com
           sudo unzip -qo -d /opt ps5-payload-sdk.zip
 
       - name: Compilar eboot.elf
@@ -28,18 +28,19 @@ jobs:
           PS5_PAYLOAD_SDK: /opt/ps5-payload-sdk
         run: |
           if [ -f "Makefile." ] && [ ! -f "Makefile" ]; then mv "Makefile." Makefile; fi
-          ls -la
           make
-          
+
       - name: Convertir eboot.elf a eboot.bin (FSELF)
         run: |
-          sudo apt-get install -y python3
-          python3 /opt/ps5-payload-sdk/samples/install_app/make_fself.py \
-            --ptype fake \
-            eboot.elf eboot.bin
+          SCRIPT=$(find /opt/ps5-payload-sdk -name "make_fself.py" | head -n 1)
+          if [ -z "$SCRIPT" ]; then
+            wget -qO /tmp/make_fself.py https://githubusercontent.com
+            SCRIPT=/tmp/make_fself.py
+          fi
+          python3 "$SCRIPT" --ptype fake eboot.elf eboot.bin || python3 "$SCRIPT" eboot.elf eboot.bin
 
       - name: Guardar eboot.elf y eboot.bin para descargar
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: app-ps5
           path: |
