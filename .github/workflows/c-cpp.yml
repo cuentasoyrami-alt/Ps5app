@@ -1,23 +1,33 @@
-name: C/C++ CI
+name: Compilar PS5
 
 on:
   push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
+  workflow_dispatch:
 
 jobs:
   build:
-
-    runs-on: ubuntu-latest
-
+    runs-on: ubuntu-24.04
     steps:
-    - uses: actions/checkout@v4
-    - name: configure
-      run: ./configure
-    - name: make
-      run: make
-    - name: make check
-      run: make check
-    - name: make distcheck
-      run: make distcheck
+      - uses: actions/checkout@v4
+
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bash clang-18 lld-18 wget unzip make
+
+      - name: Descargar SDK de PS5
+        run: |
+          wget -q https://github.com
+          sudo unzip -q -d /opt ps5-payload-sdk.zip
+
+      - name: Compilar eboot.elf
+        env:
+          PS5_PAYLOAD_SDK: /opt/ps5-payload-sdk
+        run: make
+
+      - name: Guardar eboot.elf para descargar
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-ps5
+          path: eboot.elf
+          
