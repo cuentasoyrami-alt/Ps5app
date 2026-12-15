@@ -37,3 +37,18 @@ jobs:
           name: app-ps5
           path: eboot.elf
           
+      - name: Convertir eboot.elf a eboot.bin (FSELF)
+        run: |
+          sudo apt-get install -y python3
+          python3 /opt/ps5-payload-sdk/samples/install_app/make_fself.py \
+            --ptype fake \
+            eboot.elf eboot.bin
+
+      - name: Guardar eboot.elf y eboot.bin para descargar
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-ps5
+          path: |
+            eboot.elf
+            eboot.bin
+            
