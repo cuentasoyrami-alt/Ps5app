@@ -30,12 +30,6 @@ jobs:
           if [ -f "Makefile." ] && [ ! -f "Makefile" ]; then mv "Makefile." Makefile; fi
           ls -la
           make
-
-      - name: Guardar eboot.elf para descargar
-        uses: actions/upload-artifact@v4
-        with:
-          name: app-ps5
-          path: eboot.elf
           
       - name: Convertir eboot.elf a eboot.bin (FSELF)
         run: |
