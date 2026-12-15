@@ -20,8 +20,12 @@ jobs:
 
       - name: Descargar SDK de PS5
         run: |
-          wget -q https://github.com
+          curl -fL --retry 3 -o ps5-payload-sdk.zip \
+            https://github.com/ps5-payload-dev/sdk/releases/download/v0.50/ps5-payload-sdk.zip
+          echo "2993a69e52fea04a32bf1753318fc60b3f918ab635bdf946870e7d1849557bb2  ps5-payload-sdk.zip" | sha256sum -c -
+          sudo rm -rf /opt/ps5-payload-sdk
           sudo unzip -qo -d /opt ps5-payload-sdk.zip
+          test -f /opt/ps5-payload-sdk/toolchain/prospero.mk
 
       - name: Compilar eboot.elf
         env:
@@ -34,7 +38,8 @@ jobs:
         run: |
           SCRIPT=$(find /opt/ps5-payload-sdk -name "make_fself.py" | head -n 1)
           if [ -z "$SCRIPT" ]; then
-            wget -qO /tmp/make_fself.py https://githubusercontent.com
+            curl -fL --retry 3 -o /tmp/make_fself.py \
+              https://raw.githubusercontent.com/ps5-payload-dev/sdk/v0.50/samples/install_app/make_fself.py
             SCRIPT=/tmp/make_fself.py
           fi
           python3 "$SCRIPT" --ptype fake eboot.elf eboot.bin || python3 "$SCRIPT" eboot.elf eboot.bin
